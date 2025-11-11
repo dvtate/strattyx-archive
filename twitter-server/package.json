@@ -23,7 +23,7 @@
   "homepage": "https://gitlab.com/strattyx-group/frontend-interface#readme",
   "dependencies": {
     "debug": "^4.1.1",
-    "express": "^4.17.1",
+    "express": "^4.21.2",
     "mysql": "^2.17.1",
     "rss-parser": "^3.7.2",
     "twit": "^2.2.11"
