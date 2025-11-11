@@ -1,0 +1,20 @@
+{
+  "short_name": "StrattyX",
+  "name": "StrattyX Web",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "256x256 64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "icon48.png",
+      "sizes": "48x48 32x32 24x24 16x16",
+      "type": "image/png"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff"
+}

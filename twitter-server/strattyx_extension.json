@@ -1,0 +1,19 @@
+{
+    "title" : "twitter_user",
+    "subtitle" : "Get a user's twitter feed",
+
+    "args": {
+        "username" : {
+            "tooltip" : "relevant twitter user's handle",
+            "type" : "string,text",
+            "input" : {
+                "type": "text",
+                "constraints" : [
+                    "no spaces"
+                ]
+            }
+        }
+    },
+    "template" : "Twitter user: @{{username}}",
+    "form" : ""
+}

@@ -1,0 +1,12 @@
+A password reset has been requested for your StrattyX account.
+
+If you didn't initiate this request, please ignore this message.
+
+To reset your StrattyX password, please go to this web address:
+
+http://api.strattyx.work/static/password?email={{email}}&code={{code}}
+
+This link is valid for 24 hours from the time this email was sent.
+
+Best regards,
+StrattyX

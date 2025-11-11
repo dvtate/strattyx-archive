@@ -1,0 +1,190 @@
+body {
+  margin: 0;
+}
+
+
+/* no navbar */
+div.navbar {
+  display: none;
+}
+
+
+.Form {
+  margin: 12px;
+  text-align: center;
+}
+
+.Spinner {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 26px;
+  height: 26px;
+  visibility: hidden;
+  float: left;
+}
+
+.Spinner.Show {
+  visibility: visible;
+}
+
+.Error {
+  background-color: #f54;
+}
+
+.InlineError {
+  color: #f00;
+}
+.NoError {
+  display: none;
+}
+
+form>* {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0;
+  font-family: sans-serif;
+  font-size: 14px;
+}
+
+.Stmt {
+  font-family: 'Arial-ArialBold', sans-serif;
+  font-size: 17px;
+  color: #001c4b;
+}
+
+input {
+  width: 90%;
+  font-size: 18px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border-color: #d3d7eb;
+  border-width: 1px;
+  border-style: solid;
+  margin: 20 auto;
+  padding: 6px;
+}
+
+select {
+  width: 90%;
+  height: 60;
+  border-radius: 30px;
+  background-color: #e5e9fb;
+  align-self: center;
+  align-items: center;
+  margin: 20 auto;
+  flex-direction: row;
+  font-family: 'Arial-ArialBold', sans-serif;
+  font-size: 18px;
+  margin-bottom: 10px;
+  padding: 6px;
+}
+
+button {
+  position: relative;
+  width: 90%;
+  margin: 0 auto;
+  height: 50px;
+  align-self: center;
+  background-color: #4267f9;
+  border-radius: 25px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  color: white;
+  font-family: 'Arial-ArialBold', serif;
+  font-size: 14px;
+  border: 0;
+  text-transform: uppercase;
+}
+
+.ExpressionWrapper {
+  position: relative;
+}
+
+.ExpressionIcon {
+  position: absolute;
+  top: 5px;
+  right: 16px;
+  cursor: pointer;
+  color: #4267f9;
+  background: rgba(255,255,255,1);
+}
+.ExpressionIcon:hover {
+  color: #2549da;
+}
+.OperatorsModal {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+}
+.OperatorsModal select {
+  max-width: 300px;
+}
+.OperatorsSelection {
+  position: absolute;
+  z-index: 2;
+  left: 50vw;
+  top: 50vh;
+  width: 300px;
+  height: 350px;
+  transform: translate(-50%, -60%);
+  background-color: #fff;
+}
+.OperatorsModalBackdrop {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(200,200,200,.4);
+}
+.OperatorsModalExpression {
+  height: 4.5em;
+  padding: 0 20px;
+}
+.OperatorsModalClose {
+  position: absolute;
+  top: -32px;
+  right: -24px;
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+@font-face {
+  font-family: 'Avenir-Medium';
+  src: url('/static/Avenir-Medium.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Arial-ArialBold';
+  src: url('/static/Arial-ArialBold.ttf') format('truetype');
+}
+
+/*
+const colors = {
+  white: 'white',
+  azureRadiance: '#0675E9',
+  fiord: '#455A64',
+  towerGray: '#B0BEC5',
+  darkBlue: '#001F50',
+  grey: '#f0f2f2',
+  lightBlue: '#add8e6',
+  lightBlueActive: '#86c5da',
+  purple: '#5a5dfb',
+  blue: '#66d5fd',
+  pink: '#ff5b66',
+  mainBlue: '#4267f9',
+  mainGrey: '#86929c',
+  inputGreyBackground: '#e5e9fb',
+  blueTextColor: '#001c4b',
+  greyTextColor: '#86929c',
+};
+*/

@@ -1,0 +1,7 @@
+{
+    "verbose": true,
+    "delay": 200,
+    "watch": [
+        "lib/"
+    ]
+}

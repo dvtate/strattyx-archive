@@ -1,0 +1,38 @@
+{
+  "name": "chron",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "DEBUG=strategy:*,$DEBUG nodemon index.js"
+  },
+  "author": "dvtate",
+  "license": "ISC",
+  "dependencies": {
+    "alphavantage": "^1.2.5",
+    "cheerio": "^1.0.0-rc.3",
+    "coingecko-api": "^1.0.5",
+    "express": "^4.17.1",
+    "fuzzball": "^1.2.2",
+    "google-trends-api": "^4.9.0",
+    "he": "^1.2.0",
+    "iex-api": "0.0.3",
+    "mysql": "^2.17.1",
+    "node-fetch": "^2.6.0",
+    "node-gnews": "^1.0.3",
+    "phantom": "^6.2.0",
+    "readline": "^1.3.0",
+    "request": "^2.88.0",
+    "request-promise-native": "^1.0.7",
+    "restfull": "^1.0.0",
+    "rss-parser": "^3.7.1",
+    "splitargs": "0.0.7",
+    "twit": "^2.2.11"
+  },
+  "devDependencies": {
+    "eslint": "^5.16.0",
+    "forever": "^1.0.0",
+    "nodemon": "^1.19.1"
+  }
+}

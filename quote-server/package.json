@@ -1,0 +1,45 @@
+{
+  "name": "quote-server",
+  "version": "0.1.0",
+  "description": "Unified system for managing pricing data",
+  "main": "server.js",
+  "scripts": {
+    "start": "DEBUG=quote:* nodemon lib/index.js",
+    "test": "DEBUG=quote:* jest",
+    "test-watch": "DEBUG=quote:* jest --watch",
+    "test-watch-all": "DEBUG=quote:* jest --watchAll"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/strattyx-group/quote-server.git"
+  },
+  "author": "StrattyX",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://gitlab.com/strattyx-group/quote-server/issues"
+  },
+  "homepage": "https://gitlab.com/strattyx-group/quote-server#readme",
+  "dependencies": {
+    "axios": "^0.19.0",
+    "body-parser": "^1.19.0",
+    "chalk": "^2.4.2",
+    "coingecko-api": "^1.0.5",
+    "debug": "^4.1.1",
+    "express": "^4.17.1",
+    "mysql": "^2.17.1"
+  },
+  "devDependencies": {
+    "eslint": "^6.0.1",
+    "forever": "^1.0.0",
+    "jest": "^24.8.0",
+    "nodemon": "^1.19.1",
+    "supertest": "^4.0.2"
+  },
+  "jest": {
+    "collectCoverage": true,
+    "roots": [
+      "<rootDir>/lib"
+    ],
+    "verbose": false
+  }
+}

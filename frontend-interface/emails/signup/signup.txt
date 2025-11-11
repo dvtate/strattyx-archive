@@ -1,0 +1,12 @@
+Thank you for signing up to StrattyX!
+
+To validate your email address please click the link below:
+
+https://api.strattyx.work/user/validate?email={{email}}&code={{code}}
+
+
+(If you didn't sign up, someone tried to use your email address.
+Please ignore this message.)
+
+Best regards,
+StrattyX

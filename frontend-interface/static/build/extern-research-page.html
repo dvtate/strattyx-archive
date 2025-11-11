@@ -1,0 +1,637 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font: 16px Arial;
+        }
+
+        iframe {
+            border: 0;
+        }
+
+        /*the container must be positioned relative:*/
+
+        .autocomplete {
+            position: relative;
+            display: inline-block;
+        }
+
+        input {
+            border: 1px solid transparent;
+            background-color: #f1f1f1;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        input[type=text] {
+            background-color: #f1f1f1;
+            width: 100%;
+            padding: 6px;
+            margin-top: 8px;
+            font-size: 17px;
+        }
+
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #d4d4d4;
+            border-bottom: none;
+            border-top: none;
+            z-index: 99;
+            /*position the autocomplete items to be the same width as the container:*/
+            top: 100%;
+            left: 0;
+            right: 0;
+        }
+
+        .autocomplete-items div {
+            padding: 10px;
+            cursor: pointer;
+            background-color: #fff;
+            border-bottom: 1px solid #d4d4d4;
+        }
+
+        /*when hovering an item:*/
+
+        .autocomplete-items div:hover {
+            background-color: #e9e9e9;
+        }
+
+        /*when navigating through the items using the arrow keys:*/
+
+        .autocomplete-active {
+            background-color: DodgerBlue !important;
+            color: #ffffff;
+        }
+
+        button {
+            border-radius: 0;
+            background-color: #4272ff;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            padding: 6px 10px;
+            margin-top: 8px;
+            margin-right: 16px;
+            font-size: 17px;
+        }
+
+    </style>
+</head>
+
+<body>
+    <center>
+        <h2>StrattyX Research</h2>
+        <p>Get data on a symbol you're interested in</p>
+
+        <!--Make sure the form has the autocomplete function switched off:-->
+        <!--<form autocomplete="off">
+            <div class="search-container">
+                <div class="autocomplete" style="width:300px;">
+                    <input id="symbol-search-box" type="text" name="symbol" placeholder="Symbol">
+                </div>
+                <button type="submit" onclick="changeSymbol"><i class="fa fa-search"></i></button>
+            </div>
+        </form><br/> -->
+    </center>
+
+    <script>
+
+        function getSearchParameters() {
+            function transformToAssocArray( prmstr ) {
+                var params = {};
+                var prmarr = prmstr.split("&");
+                for ( var i = 0; i < prmarr.length; i++) {
+                    var tmparr = prmarr[i].split("=");
+                    params[tmparr[0]] = tmparr[1];
+                }
+                return params;
+            }
+            var prmstr = window.location.search.substr(1);
+            return prmstr != null && prmstr != "" ? transformToAssocArray(prmstr) : {};
+        }
+
+        var params = getSearchParameters();
+        if (!params["symbol"])
+            params["symbol"] = "SPY";
+
+        function changeSymbol() {
+            function reloadWithQueryStringVars (queryStringVars) {
+                var existingQueryVars = location.search ? location.search.substring(1).split("&") : [],
+                    currentUrl = location.search ? location.href.replace(location.search,"") : location.href,
+                    newQueryVars = {},
+                    newUrl = currentUrl + "?";
+                if (existingQueryVars.length > 0)
+                    for (var i = 0; i < existingQueryVars.length; i++) {
+                        var pair = existingQueryVars[i].split("=");
+                        newQueryVars[pair[0]] = pair[1];
+                    }
+                if (queryStringVars)
+                    for (var queryStringVar in queryStringVars)
+                        newQueryVars[queryStringVar] = queryStringVars[queryStringVar];
+
+                if (newQueryVars) {
+                    for (var newQueryVar in newQueryVars)
+                        newUrl += newQueryVar + "=" + newQueryVars[newQueryVar] + "&";
+                    newUrl = newUrl.substring(0, newUrl.length-1);
+                    window.location.href = newUrl;
+                } else {
+                    window.location.href = location.href;
+                }
+            }
+            var sym = document.getElementById("symbol-search-box").value;
+            reloadWithQueryStringVars({ "symbol" : sym });
+        }
+
+        function autocomplete(inp, arr) {
+            /*the autocomplete function takes two arguments,
+            the text field element and an array of possible autocompleted values:*/
+            var currentFocus;
+            /*execute a function when someone writes in the text field:*/
+            inp.addEventListener("input", function (e) {
+                var a, b, i, val = this.value;
+                /*close any already open lists of autocompleted values*/
+                closeAllLists();
+                if (!val) {
+                    return false;
+                }
+                currentFocus = -1;
+                /*create a DIV element that will contain the items (values):*/
+                a = document.createElement("DIV");
+                a.setAttribute("id", this.id + "autocomplete-list");
+                a.setAttribute("class", "autocomplete-items");
+                /*append the DIV element as a child of the autocomplete container:*/
+                this.parentNode.appendChild(a);
+                /*for each item in the array...*/
+                for (i = 0; i < arr.length; i++) {
+                    /*check if the item starts with the same letters as the text field value:*/
+                    if (arr[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+                        /*create a DIV element for each matching element:*/
+                        b = document.createElement("DIV");
+                        /*make the matching letters bold:*/
+                        b.innerHTML = "<strong>" + arr[i].substr(0, val.length) + "</strong>";
+                        b.innerHTML += arr[i].substr(val.length);
+                        /*insert a input field that will hold the current array item's value:*/
+                        b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                        /*execute a function when someone clicks on the item value (DIV element):*/
+                        b.addEventListener("click", function (e) {
+                            /*insert the value for the autocomplete text field:*/
+                            inp.value = this.getElementsByTagName("input")[0].value;
+                            /*close the list of autocompleted values,
+                            (or any other open lists of autocompleted values:*/
+                            closeAllLists();
+                        });
+                        a.appendChild(b);
+                    }
+                }
+            });
+            /*execute a function presses a key on the keyboard:*/
+            inp.addEventListener("keydown", function (e) {
+                var x = document.getElementById(this.id + "autocomplete-list");
+                if (x)
+                    x = x.getElementsByTagName("div");
+                if (e.keyCode == 40) {
+                    /*If the arrow DOWN key is pressed,
+                    increase the currentFocus variable:*/
+                    currentFocus++;
+                    /*and and make the current item more visible:*/
+                    addActive(x);
+                } else if (e.keyCode == 38) { //up
+                    /*If the arrow UP key is pressed,
+                    decrease the currentFocus variable:*/
+                    currentFocus--;
+                    /*and and make the current item more visible:*/
+                    addActive(x);
+                } else if (e.keyCode == 13) {
+                    /*If the ENTER key is pressed, prevent the form from being submitted,*/
+                    e.preventDefault();
+                    if (currentFocus > -1)
+                        /*and simulate a click on the "active" item:*/
+                        if (x)
+                            x[currentFocus].click();
+
+                }
+            });
+
+            function addActive(x) {
+                /*a function to classify an item as "active":*/
+                if (!x)
+                    return false;
+                /*start by removing the "active" class on all items:*/
+                removeActive(x);
+                if (currentFocus >= x.length)
+                    currentFocus = 0;
+                if (currentFocus < 0)
+                    currentFocus = (x.length - 1);
+                /*add class "autocomplete-active":*/
+                x[currentFocus].classList.add("autocomplete-active");
+            }
+
+            function removeActive(x) {
+                /*a function to remove the "active" class from all autocomplete items:*/
+                for (var i = 0; i < x.length; i++)
+                    x[i].classList.remove("autocomplete-active");
+            }
+
+            function closeAllLists(elmnt) {
+                /*close all autocomplete lists in the document,
+                except the one passed as an argument:*/
+                var x = document.getElementsByClassName("autocomplete-items");
+                for (var i = 0; i < x.length; i++)
+                    if (elmnt != x[i] && elmnt != inp)
+                        x[i].parentNode.removeChild(x[i]);
+
+            }
+            /*execute a function when someone clicks in the document:*/
+            document.addEventListener("click", function (e) {
+                closeAllLists(e.target);
+            });
+        }
+
+        /*An array containing all the country names in the world:*/
+        var countries = ["YI", "PIH", "PIHPP", "TURN", "FLWS", "BCOW", "FCCY", "SRCE", "VNET", "TWOU", "QFIN", "JOBS",
+            "JFK", "JFKKR", "JFKKU", "JFKKW", "EGHT", "AAON", "ABEO", "ABEOW", "ABIL", "ABMD", "AXAS", "ACIU",
+            "ACIA", "ACTG", "ACHC", "ACAD", "ACAM", "ACAMU", "ACAMW", "ACST", "AXDX", "XLRN", "ARAY", "ACRX",
+            "ACER", "ACHV", "ACHN", "ACIW", "ACRS", "ACMR", "ACNB", "ACOR", "ACTT", "ACTTU", "ACTTW", "ATVI",
+            "ADMS", "ADMP", "ADAP", "ADPT", "ADUS", "AEY", "IOTS", "ADIL", "ADILW", "ADMA", "ADBE", "ADOM", "ADTN",
+            "ADRO", "ADES", "AEIS", "AMD", "ADXS", "ADVM", "DWMC", "DWSH", "BKCH", "ACT", "AEGN", "AGLE", "AEHR",
+            "AMTX", "AERI", "AVAV", "ARPO", "AEZS", "AEMD", "GNMX", "AFMD", "AFYA", "AGBA", "AGBAR", "AGBAU",
+            "AGBAW", "AGEN", "AGRX", "AGYS", "AGIO", "AGMH", "AGNC", "AGNCB", "AGNCM", "AGNCN", "AGFS", "AGFSW",
+            "ALRN", "AIMT", "AIRT", "AIRTP", "AIRTW", "ATSG", "AIRG", "ANTE", "AKAM", "AKTX", "AKCA", "AKBA",
+            "KERN", "KERNW", "AKRO", "AKER", "AKRX", "AKTS", "ALRM", "ALSK", "ALAC", "ALACR", "ALACU", "ALACW",
+            "ALBO", "ABDC", "ALDR", "ALDX", "ALEC", "ALXN", "ALCO", "ALGN", "ALIM", "ALYA", "ALJJ", "ALKS", "ALLK",
+            "ABTX", "ALGT", "ALGR", "ALGRR", "ALGRU", "ALGRW", "ALNA", "ARLP", "LNT", "AHPI", "AMOT", "ALLO",
+            "ALLT", "MDRX", "ALNY", "AOSL", "GOOG", "GOOGL", "SMCP", "ATEC", "ALPN", "AMR", "AMRWW", "AABA", "ALTR",
+            "ATHE", "ALT", "ASPS", "AIMC", "ALTM", "AMAG", "AMAL", "AMRN", "AMRK", "AMZN", "AMBC", "AMBCW", "AMBA",
+            "AMCX", "AMCI", "AMCIU", "AMCIW", "DOX", "AMED", "AMTB", "AMTBB", "UHAL", "AMRH", "AMRHW", "ATAX",
+            "AMOV", "AAL", "AFIN", "AFINP", "AMNB", "ANAT", "AOBC", "APEI", "AREC", "AMRB", "AMSWA", "AMSC", "AMWD",
+            "CRMT", "ABCB", "AMSF", "ASRV", "ASRVP", "ATLO", "AMGN", "FOLD", "AMKR", "AMPH", "IBUY", "ASYS", "AMRS",
+            "ADI", "ANAB", "AVXL", "ANCN", "ANDA", "ANDAR", "ANDAU", "ANDAW", "ANGI", "ANGO", "ANIP", "ANIK",
+            "ANIX", "ANSS", "ATRS", "APLS", "APEX", "APOG", "APEN", "AINV", "AMEH", "APPF", "APPN", "AAPL", "ARCI",
+            "APDN", "APDNW", "AGTC", "AMAT", "AAOI", "APLT", "AREX", "APVO", "APTX", "APM", "APTO", "APYX", "AQMS",
+            "AQB", "AQST", "AQXP", "ARAV", "ABUS", "ABIO", "RKDA", "ARCB", "ACGL", "ACGLO", "ACGLP", "FUV", "ARCE",
+            "ARCT", "ARDX", "ARNA", "ARCC", "ARGX", "ARDS", "ARKR", "ARTX", "ARQL", "DWCR", "DWAT", "AROW", "ARWR",
+            "ARTL", "ARTLW", "ARTNA", "ARTW", "ARVN", "ARYA", "ARYAU", "ARYAW", "ASNA", "ASND", "APWC", "ASLN",
+            "ASML", "ASPU", "AZPN", "ASMB", "ASRT", "ASFI", "ASTE", "ATRO", "ALOT", "ASTC", "ASUR", "ASV", "ATAI",
+            "ATRA", "ATNX", "ATHX", "ATIF", "AAME", "ACBI", "AUB", "AY", "ATLC", "AAWW", "AFH", "AFHBL", "TEAM",
+            "ATNI", "ATOM", "ATOS", "BCEL", "ATRC", "ATRI", "ATIS", "ATISW", "LIFE", "AUBN", "BOLD", "AUDC", "AEYE",
+            "AUPH", "EARS", "JG", "ADSK", "AUTL", "ADP", "AUTO", "AVDL", "AVCO", "AVDR", "ATXI", "AVEO", "AVNW",
+            "CDMO", "CDMOP", "AVID", "AVGR", "CAR", "AVT", "AVRO", "AWRE", "ACLS", "AXLA", "AXGN", "AAXN", "AXNX",
+            "AXGT", "AXSM", "AXTI", "AYTU", "AZRX", "BCOM", "RILY", "RILYG", "RILYH", "RILYI", "RILYL", "RILYO",
+            "RILYZ", "BOSC", "BIDU", "BCPC", "BLDP", "BANF", "BANFP", "BCTF", "BAND", "BFC", "BOCH", "BMRC", "BMLP",
+            "BKSC", "BOTJ", "OZK", "BSVN", "BFIN", "BWFG", "BANR", "BZUN", "DFVL", "DFVS", "DLBS", "DTUL", "DTUS",
+            "DTYL", "DTYS", "FLAT", "STPP", "TAPR", "BBSI", "GOLD", "BSET", "GLG", "ZTEST", "BCML", "BCBP", "BECN",
+            "BBGI", "BBBY", "BGNE", "BELFA", "BELFB", "BLPH", "BLCM", "BNFT", "BNTC", "BNTCW", "BRY", "XAIR",
+            "BYND", "BYSI", "BGCP", "BCYC", "BGFV", "BRPA", "BRPAR", "BRPAU", "BRPAW", "BILI", "BASI", "BCDA",
+            "BCDAW", "BIOC", "BCRX", "BDSI", "BFRA", "BIIB", "BHTG", "BKYI", "BIOL", "BLFS", "BLRX", "BMRN", "BMRA",
+            "BNGO", "BNGOW", "BVXV", "BVXVW", "BPTH", "BIOS", "BSGM", "BSTC", "TECH", "BEAT", "BTAI", "BIQI",
+            "BJRI", "BRAC", "BRACR", "BRACU", "BRACW", "BLKB", "BL", "BKCC", "TCPC", "BLNK", "BLNKW", "BLMN",
+            "BCOR", "BLBD", "BHAT", "BLUE", "BKEP", "BKEPP", "BPMC", "ITEQ", "BMCH", "WIFI", "BOKF", "BOKFL",
+            "BNSO", "BKNG", "BRQS", "BOMN", "BPFH", "EPAY", "BOXL", "BWMC", "BWMCU", "BWMCW", "BCLI", "BWAY",
+            "BDGE", "BBIO", "BLIN          ", "BWB", "BRID", "BCOV", "BHF", "BHFAL", "BHFAP", "AVGO", "BVSN",
+            "BYFC", "BWEN", "BPY", "BPYPP", "BPR", "BPRAP", "BRKL", "BRKS", "DOOO", "BRKR", "BMTC", "BSQR", "BLDR",
+            "BFST", "CFFI", "CHRW", "CCMP", "CDNS", "CDZI", "CZR", "CSTE", "CLBS", "CHY", "CHI", "CCD", "CHW",
+            "CGO", "CSQ", "CAMP", "CVGW", "CALA", "CALM", "CLMT", "CLXT", "CMBM", "CATC", "CAC", "CAMT", "CSIQ",
+            "CGIX", "CPHC", "CBNK", "CCBG", "CPLP", "CSWC", "CSWCL", "CPTA", "CPTAG", "CPTAL", "CFFN", "CAPR",
+            "CSTR", "CPST", "CARA", "CBLK", "CARB", "CSII", "CDLX", "CATM", "CDNA", "CECO", "CTRE", "CARG", "CARO",
+            "CART", "CRZO", "TAST", "CARE", "CARV", "CASA", "CWST", "CASY", "CASI", "CASS", "SAVA", "CSTL", "CTRM",
+            "CATB", "CBIO", "CPRX", "CATS", "CATY", "CVCO", "CBFV", "CBAT", "CBMB", "CBOE", "CBTX", "CDK", "CDW",
+            "CECE", "CELC", "CELG", "CELGZ", "CLDX", "APOP", "APOPW", "CLRB", "CLRBW", "CLRBZ", "CLLS", "CBMG",
+            "CLSN", "CELH", "CYAD", "CETX", "CETXP", "CETXW", "CDEV", "CSFL", "CETV", "CFBK", "CENT", "CENTA",
+            "CVCY", "CTRC", "CENX", "CNBKA", "CNTY", "CRNT", "CERC", "CERN", "CERS", "KOOL", "CEVA", "CFFA",
+            "CFFAU", "CFFAW", "CSBR", "CHNG", "CHNGU", "CYOU", "BURG", "CTHR", "GTLS", "CHTR", "CTAC", "CTACU",
+            "CTACW", "CHKP", "CHEK", "CHEKW", "CHEKZ", "CKPT", "CEMI", "CCXI", "CHMG", "CHFS", "CHMA", "CSSE",
+            "CSSEP", "PLCE", "CMRX", "CAAS", "CBPO", "CCCL", "CCRC", "JRJC", "HGSH", "CIH", "CIFS", "CJJD", "CLDC",
+            "CHNR", "CREG", "SXTC", "CNTF", "CXDC", "CCIH", "CNET", "IMOS", "CDXC", "CHSCL", "CHSCM", "CHSCN",
+            "CHSCO", "CHSCP", "CHDN", "CHUY", "CDTX", "CMCT", "CMCTP", "CMPR", "CINF", "CIDM", "CTAS", "CRUS",
+            "CSCO", "CTRN", "CTXR", "CTXRW", "CZNC", "CZWI", "CIZN", "CTXS", "CHCO", "CIVB", "CIVBP", "CLAR",
+            "CLNE", "CACG", "YLDE", "LRGE", "CLFD", "CLRO", "CLSD", "CLIR", "CBLI", "CLVS", "CLPS", "CMFN", "CMFNL",
+            "CME", "CCNE", "CCB", "COKE", "COCP", "CODA", "CDXS", "CODX", "CVLY", "JVA", "CCOI", "CGNX", "CTSH",
+            "CWBR", "COHR", "CHRS", "COHU", "CLCT", "COLL", "CIGI", "CLGN", "CBAN", "COLB", "CLBK", "COLM", "CMCO",
+            "CMCSA", "CCNI", "CBSH", "CBSHP", "CVGI", "COMM", "JCS", "ESXB", "CFBI", "CTBI", "CWBC", "CVLT", "CGEN",
+            "CPSI", "CTG", "SCOR", "CHCI", "CMTL", "CNAT", "CNCE", "BBCP", "CDOR", "CFMS", "CNFR", "CNFRL", "CNMD",
+            "CTWS", "CNOB", "CONN", "CNSL", "CWCO", "CNAC", "CNACR", "CNACU", "CNACW", "CNST", "ROAD", "CPSS",
+            "CFRX", "CPAAU", "AWSM", "CPRT", "CRBP", "CORT", "CORE", "CSOD", "CORV", "CRTX", "CLDB", "CRVL", "CRVS",
+            "CSGP", "COST", "CPAH", "ICBK", "COUP", "CVTI", "CVET", "COWN", "COWNL", "COWNZ", "PMTS", "CPSH",
+            "CRAI", "CBRL", "BREW", "CRAY", "CREX", "CREXW", "CACC", "DGLD", "DSLV", "GLDI", "SLVO", "TVIX", "UGLD",
+            "USLV", "USOI", "VIIX", "ZIV", "CREE", "CRSA", "CRSAU", "CRSAW", "CRESY", "CRNX", "CRSP", "CRTO",
+            "CROX", "CRON", "CCRN", "CRWD", "CRWS", "CYRX", "CYRXW", "CSGS", "CCLP", "CSPI", "CSWI", "CSX", "CTIC",
+            "CTIB", "CTRP", "CUE", "CUI", "CPIX", "CMLS", "CRIS", "CUTR", "CVBF", "CVV", "CYAN", "CYBR", "CYBE",
+            "CYCC", "CYCCP", "CYCN", "CBAY", "CY", "CYRN", "CONE", "CYTK", "CTMX", "CTSO", "DJCO", "DAKT", "DARE",
+            "DRIO", "DRIOW", "DZSI", "DSKE", "DSKEW", "DAIO", "DTSS", "PLAY", "DTEA", "DFNL", "DINT", "DUSA",
+            "DWLD", "DWSN", "DBVT", "DDMX", "DDMXU", "DDMXW", "DCPH", "DFRG", "TACO", "TACOW", "DMPI", "DNLI",
+            "DENN", "XRAY", "DERM", "DEST", "DXLG", "DSWL", "DXCM", "DFBH", "DFBHU", "DFBHW", "DHXM", "DMAC",
+            "DEAC", "DEACU", "DEACW", "DHIL", "FANG", "DPHC", "DPHCU", "DPHCW", "DRNA", "DFFN", "DGII", "DMRC",
+            "DRAD", "DGLY", "APPS", "DCOM", "DIOD", "DISCA", "DISCB", "DISCK", "DISH", "DVCR", "SAUC", "DLHC",
+            "BOOM", "DNBF", "DOCU", "DOGZ", "DLTR", "DLPN", "DLPNW", "DOMO", "DGICA", "DGICB", "DMLP", "DORM",
+            "DOYU", "DOVA", "LYL", "DBX", "DCAR", "DRYS", "DSPG", "DLTH", "DNKN", "DRRX", "DXPE", "DYAI", "DYSL",
+            "DYNT", "DVAX", "ETFC", "SSP", "EBMT", "EGBN", "EGLE", "EFBI", "EGRX", "EWBC", "EML", "EAST", "EVGBC",
+            "EVSTC", "EVLMC", "OKDCC", "EBAY", "EBAYL", "EBIX", "ECHO", "SATS", "EEI", "EDAP", "EDSA", "EDNT",
+            "EDIT", "EDTX", "EDTXU", "EDTXW", "EDUC", "EGAN", "EHTH", "EIDX", "EIGR", "EKSO", "LOCO", "ESLT", "ERI",
+            "SOLO", "SOLOW", "ECOR", "EA", "ELSE", "ESBK", "ELOX", "ELTK", "EMCI", "EMCF", "EMKR", "EMMA", "EMMAW",
+            "EMMS", "NYNY", "ENTA", "ECPG", "WIRE", "ENDP", "ELGX", "NDRA", "NDRAW", "EIGI", "WATT", "EFOI", "ERII",
+            "ENG", "ENLV", "ENOB", "ENPH", "ESGR", "ESGRO", "ESGRP", "ETTX", "ENFC", "ENTG", "ENTX", "ENTXW",
+            "EBTC", "EFSC", "EVSI", "EVSIW", "EPZM", "PLUS", "EPSN", "EQ", "EQIX", "EQBK", "ERIC", "ERIE", "ERYP",
+            "ESCA", "ESPR", "ESQ", "ESSA", "EPIX", "ESTA", "ESTR", "ESTRW", "VBND", "VUSE", "VIDI", "ETON", "ETSY",
+            "CLWT", "EDRY", "EEFT", "ESEA", "EVLO", "EVBG", "EVK", "EVER", "MRAM", "EVOP", "EVFM", "EVGN", "EVOK",
+            "EOLS", "EVOL", "EXAS", "FLAG", "ROBO", "XELA", "EXEL", "EXFO", "XCUR", "EXLS", "EXPI", "EXPE", "EXPD",
+            "EXPO", "STAY", "XOG", "EXTR", "EYEG", "EYEGW", "EYEN", "EYPT", "EZPW", "FFIV", "FB", "FLMN", "FLMNW",
+            "DAVE", "FANH", "FARM", "FMAO", "FMNB", "FAMI", "FARO", "FAST", "FAT", "FATE", "FBSS", "FNHC", "FLLCU",
+            "FENC", "GSM", "FFBW", "FCSC", "FGEN", "FDBC", "ONEQ", "FDUS", "FDUSL", "FDUSZ", "FRGI", "FITB",
+            "FITBI", "FISI", "FNSR", "FNJN", "FTAC", "FTACU", "FTACW", "FEYE", "FBNC", "FNLC", "FRBA", "BUSE",
+            "FBIZ", "FCAP", "FCBP", "FCNCA", "FCBC", "FCCO", "FDEF", "FFBC", "FFIN", "THFF", "FFNW", "FFWM", "FGBI",
+            "FHB", "INBK", "INBKL", "INBKZ", "FIBK", "FRME", "FMBH", "FMBI", "FXNC", "FNWB", "FSFG", "FSEA", "FSLR",
+            "FAAR", "FPA", "BICK", "FBZ", "FTHI", "FCAL", "FCAN", "FTCS", "FCEF", "FCA", "SKYY", "RNDM", "FDT",
+            "FDTS", "FVC", "FV", "IFV", "DDIV", "DVOL", "DVLU", "DWPP", "DALI", "FDNI", "FEM", "RNEM", "FEMB",
+            "FEMS", "FTSM", "FEP", "FEUZ", "FGM", "FTGC", "FTLB", "HYLS", "FHK", "NFTY", "FTAG", "FTRI", "LEGR",
+            "NXTG", "FPXI", "FPXE", "FJP", "FEX", "FTC", "RNLC", "FTA", "FLN", "LMBS", "LDSF", "FMB", "FMK", "FNX",
+            "FNY", "RNMC", "FNK", "FAD", "FAB", "MDIV", "MCEF", "FMHI", "QABA", "ROBT", "FTXO", "QCLN", "GRID",
+            "CIBR", "FTXG", "CARZ", "FTXN", "FTXH", "FTXD", "FTXL", "TDIV", "FTXR", "QQEW", "QQXT", "QTEC", "AIRR",
+            "RDVY", "RFAP", "RFDI", "RFEM", "RFEU", "FID", "FTSL", "FYX", "FYC", "RNSC", "FYT", "SDVY", "FKO",
+            "FCVT", "FDIV", "FSZ", "FIXD", "TUSA", "FKU", "RNDV", "FUNC", "FUSB", "MYFW", "FCFS", "SVVC", "FSV",
+            "FISV", "FIVE", "FPRX", "FVE", "FIVN", "FLEX", "FLXN", "SKOR", "LKOR", "MBSD", "ASET", "ESGG", "ESG",
+            "QLC", "FPAY", "FPAYW", "FLXS", "FLIR", "FLNT", "FLDM", "FFIC", "FNCB", "FOMX", "FOCS", "FONR", "FSCT",
+            "FRSX", "FORM", "FORTY", "FORR", "FRTA", "FTNT", "FBIO", "FBIOP", "FTSV", "FMCI", "FMCIU", "FMCIW",
+            "FWRD", "FORD", "FWP", "FOSL", "FOX", "FOXA", "FOXF", "FRAN", "FELE", "FRAF", "FRED", "RAIL", "FEIM",
+            "FRPT", "FTDR", "FTEO", "FTR", "FRPH", "FSBW", "FSBC", "FTEK", "FCEL", "FULC", "FLGT", "FORK", "FLL",
+            "FULT", "FNKO", "FHL", "FTFT", "FFHL", "FVCB", "WILC", "GTHX", "GAIA", "GLPG", "GALT", "GLMD", "GMDA",
+            "GLPI", "GRMN", "GARS", "GLIBA", "GLIBP", "GDS", "GEMP", "GENC", "GFN", "GFNCP", "GFNSL", "GENE",
+            "GNFT", "GNUS", "GMAB", "GNMK", "GNCA", "GHDX", "GNPX", "GNTX", "THRM", "GEOS", "GABC", "GERN", "GEVO",
+            "ROCK", "GIGM", "GIII", "GILT", "GILD", "GBCI", "GLAD", "GLADD", "GLADN", "GOOD", "GOODM", "GOODO",
+            "GOODP", "GAIN", "GAINL", "GAINM", "LAND", "LANDP", "GLBZ", "GBT", "ENT", "GBLI", "GBLIL", "GBLIZ",
+            "SELF", "GWRS", "DRIV", "CLOU", "KRMA", "DAX", "EBIZ", "FINX", "CHIC", "AIQ", "GNOM", "BFIT", "SNSR",
+            "LNGR", "MILN", "EFAS", "QYLD", "BOTZ", "CATH", "SOCL", "ALTY", "SRET", "YLCO", "GLBS", "GLUU", "GLYC",
+            "GOGO", "GLNG", "GMLP", "GMLPP", "DNJR", "GDEN", "GOGL", "GBDC", "GTIM", "GSHD", "GPRO", "GPAQ",
+            "GPAQU", "GPAQW", "GRSH", "GRSHU", "GRSHW", "GMHI", "GMHIU", "GMHIW", "GOSS", "LOPE", "GRVY", "GECC",
+            "GECCL", "GECCM", "GECCN", "GEC", "GLDD", "GSBC", "GRBK", "GPP", "GPRE", "GCBC", "GLAC", "GLACR",
+            "GLACU", "GLACW", "GNLN", "GLRE", "GRNQ", "GSKY", "GSUM", "GRIF", "GRFS", "GRIN", "GRTS", "GO", "GRPN",
+            "OMAB", "GGAL", "GVP", "GSIT", "GTYH", "GNTY", "GFED", "GH", "GHSI", "GIFI", "GURE", "GPOR", "GWPH",
+            "GWGH", "GXGX", "GXGXU", "GXGXW", "GYRO", "HEES", "HLG", "HNRG", "HALL", "HALO", "HLNE", "HJLI",
+            "HJLIW", "HWC", "HWCPL", "HAFC", "HONE", "HLIT", "HARP", "HROW", "HBIO", "HCAP", "HCAPZ", "HAS", "HA",
+            "HWKN", "HWBK", "HYAC", "HYACU", "HYACW", "HAYN", "HDS", "HHR", "HCAT", "HIIQ", "HSAC", "HSACU",
+            "HSACW", "HCSG", "HQY", "HSTM", "HTLD", "HTLF", "HTBX", "HEBT", "HSII", "HELE", "HLIO", "HSDT", "HMTV",
+            "HNNA", "HCAC", "HCACU", "HCACW", "HSIC", "HEPA", "HTBK", "HFWA", "HCCI", "MLHR", "HRTX", "HSKA", "HX",
+            "HFFG", "HIBB", "SNLN", "HPJ", "HIHO", "HIMX", "HIFS", "HSGX", "HCCH", "HCCHR", "HCCHU", "HCCHW",
+            "HMNF", "HMSY", "HOLI", "HOLX", "HBCP", "HOMB", "HFBL", "HMST", "HTBI", "FIXX", "HOFT", "HOOK", "HOPE",
+            "HBNC", "HRZN", "HZNP", "HPT", "TWNK", "TWNKW", "HOTH", "HMHC", "HWCC", "HOVNP", "HBMD", "HTGM", "HTHT",
+            "HUBG", "HSON", "HDSN", "HHT", "HBAN", "HBANN", "HBANO", "HURC", "HURN", "HCM", "HBP", "HVBC", "HYGS",
+            "HYRE", "IDSY", "IIIV", "IAC", "IBKC", "IBKCN", "IBKCO", "IBKCP", "ICAD", "IEP", "ICCH", "ICFI", "ICHR",
+            "ICLK", "ICLR", "ICON", "ICUI", "IPWR", "IDEX", "IDYA", "INVE", "IDRA", "IDXX", "IESC", "IROQ", "IFMK",
+            "IHRT", "INFO", "IIVI", "IKNX", "ILMN", "IMAC", "IMACW", "ISNS", "IMBI", "IMMR", "ICCC", "IMUX", "IMGN",
+            "IMMU", "IMRN", "IMRNW", "IMMP", "PI", "IMV", "INCY", "INDB", "IBCP", "IBTX", "ILPT", "IDSA", "INFN",
+            "INFI", "IFRX", "III", "IEA", "IEAWW", "IMKTA", "INMB", "INWK", "INOD", "IPHS", "IOSP", "INNT", "ISSC",
+            "INVA", "INGN", "INOV", "INO", "INPX", "INSG", "NSIT", "ISIG", "INSM", "INSE", "IIIN", "PODD", "INSU",
+            "INSUU", "INSUW", "NTEC", "IART", "IMTE", "INTC", "NTLA", "IPAR", "ICPT", "IDCC", "TILE", "IMI", "INAP",
+            "IBOC", "IMXI", "ISCA", "IGLD", "IDXG", "XENT", "IPLDP", "IVAC", "INTL", "ITCI", "XON", "IIN", "INTU",
+            "ISRG", "PLW", "ADRA", "ADRD", "ADRE", "ADRU", "PKW", "PFM", "PYZ", "PEZ", "PSL", "PIZ", "PIE", "PXI",
+            "PFI", "PTH", "PRN", "PDP", "DWAQ", "DWAS", "DWIN", "DWTR", "PTF", "PUI", "IDLB", "PRFZ", "PIO", "PGJ",
+            "PEY", "IPKW", "PID", "KBWB", "KBWD", "KBWY", "KBWP", "KBWR", "LDRI", "PNQI", "PDBC", "QQQ", "ISDX",
+            "ISDS", "ISEM", "IUS", "IUSS", "USLB", "PSCD", "PSCC", "PSCE", "PSCF", "PSCH", "PSCI", "PSCT", "PSCM",
+            "PSCU", "VRIG", "PHO", "ISTR", "ISBC", "ITIC", "NVIV", "IONS", "IOVA", "IPGP", "IPIC", "CLRG", "CSML",
+            "IQ", "IRMD", "IRTC", "IRIX", "IRDM", "IRBT", "IRWD", "IRCP", "SLQD", "ISHG", "SHY", "TLT", "IEI",
+            "IEF", "AIA", "USIG", "COMT", "ISTB", "IXUS", "IUSG", "IUSV", "IUSB", "HEWG", "SUSB", "ESGD", "ESGE",
+            "ESGU", "SUSL", "SUSC", "XT", "FALN", "IFEU", "IFGL", "BGRN", "IGF", "GNMA", "HYXE", "IGIB", "IGOV",
+            "EMB", "MBB", "JKI", "ACWX", "ACWI", "AAXJ", "EWZS", "MCHI", "SCZ", "EEMA", "EMXC", "EUFN", "IEUS",
+            "RING", "SDG", "EWJE", "EWJV", "ENZL", "QAT", "TUR", "UAE", "IBB", "SOXX", "PFF", "AMCA", "EMIF",
+            "ICLN", "WOOD", "INDY", "IJT", "DVY", "SHV", "IGSB", "ISRL", "ITMR", "ITI", "ITRM", "ITRI", "ITRN",
+            "ISEE", "IVENC", "IVFGC", "IVFVC", "IZEA", "JJSF", "MAYS", "JBHT", "JCOM", "JKHY", "JACK", "JAGX",
+            "JAKK", "JRVR", "JSML", "JSMD", "JASN", "JAZZ", "JD", "JRSH", "JBLU", "JCTCF", "JFIN", "JMU", "JBSS",
+            "JOUT", "JNCE", "KALU", "KXIN", "KALA", "KLDO", "KALV", "KMDA", "KNDI", "KRTX", "KPTI", "KZIA", "KBLM",
+            "KBLMR", "KBLMU", "KBLMW", "KBSF", "KRNY", "KELYA", "KELYB", "KMPH", "KFFB", "KEQU", "KTCC", "KZR",
+            "KFRC", "KE", "KBAL", "KIN", "KGJI", "KINS", "KNSA", "KNSL", "KIRK", "KTOV", "KTOVW", "KLAC", "KLXE",
+            "KOD", "KOPN", "KRNT", "KOSS", "KWEB", "KTOS", "KRYS", "KLIC", "KURA", "KRUS", "KVHI", "FSTR", "LJPC",
+            "LSBK", "LBAI", "LKFN", "LAKE", "LRCX", "LAMR", "LANC", "LCA", "LCAHU", "LCAHW", "LNDC", "LARK", "LMRK",
+            "LMRKN", "LMRKO", "LMRKP", "LE", "LSTR", "LNTH", "LTRX", "LSCC", "LAUR", "LAWS", "LAZY", "LCNB", "LPTX",
+            "LEGH", "LTXB", "INFR", "LVHD", "SQLV", "LACQ", "LACQU", "LACQW", "LMAT", "TREE", "LEVL", "LXRX", "LX",
+            "LFAC", "LFACU", "LFACW", "LGIH", "LHCG", "LLIT", "LBRDA", "LBRDK", "LBTYA", "LBTYB", "LBTYK", "LILA",
+            "LILAK", "BATRA", "BATRK", "FWONA", "FWONK", "LSXMA", "LSXMB", "LSXMK", "LTRPA", "LTRPB", "LCUT",
+            "LFVN", "LWAY", "LGND", "LTBR", "LPTH", "LLEX", "LMB", "LLNW", "LMST", "LMNR", "LINC", "LECO", "LIND",
+            "LPCN", "LIQT", "YVR", "LQDA", "LQDT", "LFUS", "LIVN", "LOB", "LIVE", "LPSN", "LIVX", "LVGO", "LKQ",
+            "LMFA", "LMFAW", "LOGC", "LOGI", "LOGM", "CNCR", "CHNA", "LONE", "LOAC", "LOACR", "LOACU", "LOACW",
+            "LOOP", "LORL", "LPLA", "LRAD", "LYTS", "LK", "LULU", "LITE", "LMNX", "LUNA", "LKCO", "LBC", "LYFT",
+            "MBTF", "MCBC", "MFNC", "MTSI", "MGNX", "MDGL", "MAGS", "MGLN", "MGTA", "MGIC", "MGYR", "MHLD", "MNSB",
+            "MJCO", "MMYT", "MBUU", "MLVF", "MAMS", "TUSK", "MANH", "LOAN", "MNTX", "MTEX", "MNKD", "MANT", "MARA",
+            "MCHX", "MRIN", "MARPS", "MRNS", "MRKR", "MKTX", "MRLN", "MAR", "MBII", "MRTN", "MMLP", "MRVL", "MASI",
+            "MCFT", "MTCH", "MTLS", "MTRX", "MAT", "MATW", "MXIM", "MGRC", "MDCA", "MDJH", "MDRR", "MFIN", "MFINL",
+            "MNOV", "MDSO", "MDGS", "MDGSW", "MDWD", "MEDP", "MEIP", "MGTX", "MLCO", "MLNT", "MLNX", "MNLO", "MTSL",
+            "MELI", "MBWM", "MERC", "MBIN", "MBINP", "MRCY", "MREO", "EBSB", "VIVO", "MRBK", "MMSI", "MACK", "MRSN",
+            "MRUS", "MESA", "MLAB", "MESO", "CASH", "MEOH", "MGEE", "MGPI", "MBOT", "MCHP", "MU", "MSFT", "MSTR",
+            "MVIS", "MICT", "MPB", "MTP", "MCEP", "MBCN", "MSEX", "MSBI", "MSVB", "MOFG", "MIST", "MLND", "TIGO",
+            "MIME", "MNDO", "NERV", "MGEN", "MRTX", "MIRM", "MSON", "MIND", "MINDP", "MITK", "MKSI", "MMAC", "MTC",
+            "MINI", "MOBL", "MMDM", "MMDMR", "MMDMU", "MMDMW", "MRNA", "MOGO", "MWK", "MTEM", "MBRX", "MNTA",
+            "MOMO", "MKGI", "MCRI", "MDLZ", "MGI", "MDB", "MNCL", "MNCLU", "MNCLW", "MPWR", "TYPE", "MNRO", "MRCC",
+            "MRCCL", "MNST", "MORN", "MORF", "MOR", "MOSY", "MTFB", "MTFBW", "MPAA", "MOTS", "MPVD", "MOXC", "COOP",
+            "MSBF", "MTBC", "MTBCP", "MTSC", "MUDS", "MUDSU", "MUDSW", "MBIO", "MFSF", "MVBF", "MYSZ", "MYL",
+            "MYOK", "MYOS", "MYRG", "MYGN", "NBRV", "NAKD", "NNDM", "NANO", "NSTG", "NAOV", "NH", "NK", "NSSC",
+            "NDAQ", "NTRA", "NATH", "NKSH", "FIZZ", "NCMI", "NESR", "NESRW", "NGHC", "NGHCN", "NGHCO", "NGHCP",
+            "NGHCZ", "NHLD", "NHLDW", "NATI", "NRC", "NSEC", "EYE", "NWLI", "NAII", "NHTC", "NATR", "NTUS", "JSM",
+            "NAVI", "NMCI", "NBTB", "NCSM", "NEBU", "NEBUU", "NEBUW", "NKTR", "NMRD", "NEOG", "NEO", "NTGN", "NEON",
+            "NEOS", "NVCN", "NEPT", "UEPS", "NETE", "NTAP", "NTES", "NFINU", "NFLX", "NTGR", "NTCT", "NTWK", "NBSE",
+            "CUR", "NBIX", "NURO", "NUROW", "STIM", "NTRP", "NBEV", "NFE", "NYMT", "NYMTN", "NYMTO", "NYMTP",
+            "NEWA", "NWL", "NLNK", "NMRK", "NWS", "NWSA", "NEWT", "NEWTI", "NEWTL", "NEWTZ", "NXST", "NXTC", "NEXT",
+            "NXGN", "BIMI", "NGM", "NODK", "EGOV", "NICE", "NICK", "NCBS", "NIHD", "NIU", "LASR", "NMIH", "NNBR",
+            "NDLS", "NDSN", "NSYS", "NBN", "NTIC", "NTRS", "NTRSP", "NFBK", "NRIM", "NWBI", "NWPX", "NCLH", "NWFL",
+            "NVFY", "NVMI", "NOVN", "NOVT", "NVAX", "NVLN", "NVCR", "NVUS", "NUAN", "NCNA", "NTNX", "NUVA", "NVTR",
+            "QQQX", "NVEE", "NVEC", "NVDA", "NXPI", "NXTD", "NXTDW", "NYMX", "OIIM", "OVLY", "OCSL", "OCSLL",
+            "OCSI", "OASM", "OBLN", "OBSV", "OBCI", "OPTT", "OCFC", "OFED", "OCUL", "ODT", "OMEX", "ODP", "OPI",
+            "OPINI", "OFS", "OFSSL", "OFSSZ", "OCCI", "OCCIP", "OHAI", "OVBC", "OKTA", "ODFL", "OLBK", "ONB",
+            "OPOF", "OSBC", "OSBCP", "OLLI", "ZEUS", "OFLX", "OMER", "OMCL", "ON", "OTIV", "ONCY", "ONTX", "ONTXW",
+            "ONCS", "ONCT", "OSS", "OSPN", "OSW", "OPBK", "OTEX", "OPRA", "OPES", "OPESU", "OPESW", "OPGN", "OPGNW",
+            "OPNT", "OPK", "OBAS", "OCC", "OPRX", "OPHC", "OPTN", "OPB", "ORMP", "OSUR", "ORBC", "ORTX", "ORLY",
+            "OGI", "ORGO", "ONVO", "ORGS", "SEED", "OBNK", "OESX", "ORSNU", "ORIT", "ORRF", "OFIX", "KIDS", "OSIS",
+            "OSMT", "OSN", "OTEL", "OTIC", "OTTW", "OTTR", "OTLK", "OTLKW", "OSTK", "OVID", "OXBR", "OXBRW", "OXFD",
+            "OXLC", "OXLCM", "OXLCO", "OXSQ", "OXSQL", "OXSQZ", "PFIN", "PTSI", "PCAR", "HERD", "ECOW", "VETS",
+            "PACB", "PEIX", "PMBC", "PPBI", "PCRX", "PACW", "PLMR", "PAAS", "PANL", "PZZA", "PRTK", "TEUM", "PNRL",
+            "PCYG", "PKBK", "PKOH", "PTNR", "PBHC", "PATK", "PNBK", "PATI", "PEGI", "PDCO", "PTEN", "PAVM", "PAVMW",
+            "PAVMZ", "PAYX", "PCTY", "PYPL", "PAYS", "PBBI", "CNXN", "PCB", "PCMI", "PCSB", "PCTI", "PDCE", "PDFS",
+            "PDLI", "PDLB", "PDSB", "ATEX", "SKIS", "PGC", "PEGA", "PENN", "PVAC", "PFLT", "PNNT", "PWOD", "WRLS",
+            "WRLSR", "WRLSU", "WRLSW", "PEBO", "PEBK", "PFIS", "PBCT", "PBCTP", "PUB", "PEP", "PRCP", "PRFT",
+            "DCIX", "PFMT", "PERI", "PESI", "PPIH", "PSNL", "PETQ", "PETS", "PFSW", "PGTI", "PHAS", "PAHC", "PHIO",
+            "PHIOW", "PLAB", "PHUN", "PHUNW", "PICO", "PLL", "PIRS", "PPC", "PDD", "PME", "PNFP", "PT", "PBFS",
+            "PPSI", "PXLW", "PLYA", "PLXS", "PLUG", "PLBC", "PS", "PSTI", "PSTV", "PSTVZ", "PLXP", "PNTR", "PCOM",
+            "POLA", "PTE", "POOL", "POPE", "BPOP", "BPOPM", "BPOPN", "KCAPL", "PTMN", "PTLA", "PPHI", "PBPB", "PCH",
+            "POWL", "POWI", "PBTS", "PRAA", "PRAH", "PRPO", "DTIL", "POAI", "PFBC", "PLPC", "PFBI", "PINC", "PSDO",
+            "PRVL", "PRGX", "PSMT", "PNRG", "PRMW", "PRIM", "PVAL", "PFG", "BTEC", "PDEV", "GENY", "PSET", "PY",
+            "PMOM", "PLC", "USMC", "PSC", "PSM", "PRNB", "PRTH", "PDEX", "IPDN", "PAAC", "PAACR", "PAACU", "PAACW",
+            "PFIE", "PGNX", "PRGS", "PFPT", "PRPH", "PRQR", "EQRR", "BIB", "UBIO", "TQQQ", "ZBIO", "SQQQ", "BIS",
+            "PSEC", "PTGX", "PTVCA", "PTVCB", "PRTO", "PTI", "PRTA", "PRVB", "PVBC", "PROV", "PBIP", "PMD", "PTC",
+            "PTCT", "PHCF", "PULM", "PLSE", "PBYI", "PACQ", "PACQU", "PACQW", "PCYO", "PRPL", "PUYI", "PXS", "QADA",
+            "QADB", "QCRH", "QGEN", "QIWI", "QRVO", "QCOM", "QBAK", "QLYS", "QTRX", "QTRH", "QRHC", "QUIK", "QDEL",
+            "QNST", "QUMU", "QTNT", "QRTEA", "QRTEB", "QTT", "RRD", "RCM", "RARX", "RADA", "RDCM", "RDUS", "RDNT",
+            "RDWR", "METC", "RMBS", "RAND", "RNDB", "RPD", "RAPT", "RTLR", "RAVE", "RAVN", "RBB", "ROLL", "RICK",
+            "RCMT", "RDI", "RDIB", "BCNA", "BLCN", "RNWK", "RP", "RETA", "RCON", "REPH", "RRBI", "RRGB", "RRR",
+            "RDVT", "RDFN", "RDHL", "RBZ", "REED", "REG", "REGN", "RGNX", "RGLS", "REKR", "RBNC", "RELV", "MARK",
+            "RNST", "REGI", "RCII", "RGEN", "REPL", "RBCAA", "FRBK", "REFR", "RESN", "RECN", "HAIR", "TORC", "ROIC",
+            "RETO", "RTRX", "RVNC", "RVEN", "RVLT", "RWLK", "REXN", "RFIL", "RGCO", "RBKB", "RYTM", "RBBN", "RIBT",
+            "RELL", "RMBI", "RIGL", "RNET", "RMNI", "RIOT", "REDU", "RTTR", "RVSB", "RIVE", "RCKT", "RMTI", "RCKY",
+            "RMCF", "ROKU", "ROSE", "ROSEU", "ROSEW", "ROST", "RGLD", "RTIX", "RBCN", "RUBY", "RUHN", "RMBL",
+            "RUSHA", "RUSHB", "RUTH", "RYAAY", "STBA", "SANW", "SBRA", "SABR", "SAEX", "SFET", "SAFT", "SGA",
+            "SAGE", "SAIA", "SLRX", "SALM", "SAL", "SAFM", "SASR", "SGMO", "SANM", "GCVRZ", "SNY", "SPNS", "SRPT",
+            "SVRA", "SBFG", "SBFGP", "SBBX", "SBAC", "SCSC", "SMIT", "SCHN", "SRRK", "SCHL", "SAMA", "SAMAU",
+            "SAMAW", "SGMS", "SCPL", "SCPH", "WORX", "SCYX", "SEAC", "SBCF", "STX", "SHIP", "SHIPW", "SHIPZ",
+            "SHOS", "SPNE", "SGEN", "EYES", "EYESW", "SECO", "SCWX", "SNFCA", "SEEL", "SEIC", "SLCT", "SIC", "SELB",
+            "SIGI", "SLS", "LEDS", "SMTC", "SENEA", "SENEB", "SNES", "SNH", "SNHNI", "SNHNL", "AIHS", "SRTS",
+            "SRTSW", "STNL", "STNLU", "STNLW", "SQBG", "MCRB", "SREV", "SFBS", "SESN", "SVBI", "SGBX", "SGOC",
+            "SMED", "SHSP", "SHEN", "PIXY", "SHLO", "TYHT", "SWAV", "SCVL", "SHBI", "SSTI", "SFLY", "SIBN", "SIEB",
+            "SNNA", "SIEN", "BSRR", "SRRA", "SWIR", "SIFY", "SIGA", "SGLB", "SGLBW", "SGMA", "SBNY", "SLGN", "SILC",
+            "SLAB", "SIMO", "SILK", "SAMG", "SSNT", "SFNC", "SLP", "SINA", "SBGI", "SINO", "SVA", "SINT", "SG",
+            "SIRI", "SITO", "SKYS", "SKYW", "SWKS", "SNBR", "SLM", "SLMBP", "SGH", "SND", "SMBK", "SMSI", "SMTX",
+            "SRAX", "SCKT", "GIGE", "SOHU", "SLRC", "SUNS", "SEDG", "SLNO", "SLNOW", "SLGL", "SLDB", "SNGX",
+            "SNGXW", "SOLY", "SONM", "SNOA", "SNOAW", "SONO", "SPHS", "SORL", "SRNE", "SOHO", "SOHOB", "SOHON",
+            "SOHOO", "SFBC", "SMMC", "SMMCU", "SMMCW", "SPFI", "SSB", "SFST", "SMBC", "SONA", "SBSI", "SY", "SP",
+            "SGRP", "SPKE", "SPKEP", "ONCE", "SPAR", "SPTN", "DWFI", "SPPI", "SPRO", "ANY", "SPEX", "SPI", "SAVE",
+            "STXB", "SPLK", "SPOK", "SPWH", "SBPH", "FUND", "SFM", "SPSC", "SSNC", "SSRM", "STAA", "SLNG", "STAF",
+            "STMP", "STND", "SBLK", "SBLKZ", "SBUX", "STFC", "MITO", "GASS", "STCN", "STLD", "SMRT", "STML", "SRCL",
+            "SBT", "STRL", "SHOO", "SSFN", "SFIX", "SYBT", "STOK", "BANX", "STNE", "SSKN", "SSYS", "STRA", "HNDL",
+            "STRT", "STRS", "STRM", "SBBP", "SUMR", "SMMF", "SSBI", "SMMT", "WISA", "SNDE", "SNDL", "SNSS", "STKL",
+            "SPWR", "RUN", "SUNW", "SLGG", "SPCB", "SCON", "SGC", "SUPN", "SPRT", "SURF", "SGRY", "SRDX", "STRO",
+            "SSSS", "SIVB", "SVMK", "SYKE", "SYMC", "SYNC", "SYNL", "SYNA", "SNCR", "SNDX", "SYNH", "SYBX", "SNPS",
+            "SES", "THOR", "SYPR", "SYRS", "TROW", "TTOO", "TRHC", "TCMD", "TAIT", "TLC", "TTWO", "TLND", "TNDM",
+            "TLF", "TANH", "TAOP", "TEDU", "TH", "THWWW", "TRNX", "TATT", "TAYD", "TCF", "TCFCP", "CGBD", "TCRR",
+            "AMTD", "PETZ", "TECD", "TCCO", "TTGT", "TGLS", "TGEN", "TECTP", "TNAV", "TLGT", "TELL", "TENB", "TENX",
+            "TZAC", "TZACU", "TZACW", "TER", "TERP", "TBNK", "TSLA", "TESS", "TTEK", "TTPH", "TCBI", "TCBIL",
+            "TCBIP", "TXN", "TXRH", "TFSL", "TGTX", "WTER", "ANDE", "TBBK", "BPRN", "CG", "TCGP", "CAKE", "CHEF",
+            "TCFC", "DSGX", "DXYN", "ENSG", "XONE", "FBMS", "FLIC", "GT", "HABT", "HCKT", "HAIN", "CUBA", "INTG",
+            "JYNT", "KHC", "OLD", "LOVE", "MSG", "MDCO", "MEET", "MIK", "MIDD", "SLIM", "STKS", "ORG", "PECK",
+            "PRSC", "REAL", "RMR", "SMPL", "TSG", "TTD", "YORW", "NCTY", "TXMD", "TRPX", "TBPH", "TST", "TCRD",
+            "TIBR", "TIBRU", "TIBRW", "TTS", "TLRY", "TSBK", "TIPT", "TITN", "TMDI", "TTNP", "TVTY", "TIVO", "TLSA",
+            "TKKS", "TKKSR", "TKKSU", "TKKSW", "TMUS", "TMSR", "TOCA", "TNXP", "TOPS", "TRCH", "TRMD", "TOTA",
+            "TOTAR", "TOTAU", "TOTAW", "TBLT", "TBLTU", "TBLTW", "TSEM", "CLUB", "TOWN", "TPIC", "TCON", "TSCO",
+            "TW", "TWMC", "TACT", "TRNS", "TGA", "TBIO", "TMDX", "TA", "TANNI", "TANNL", "TANNZ", "TZOO", "TRMT",
+            "TRVN", "TRVI", "TPCO", "TCDA", "TCBK", "TDAC", "TDACU", "TDACW", "TRIL", "TRS", "TRMB", "TRIB", "TMCX",
+            "TMCXU", "TMCXW", "TRIP", "TSC", "TSCAP", "TSCBP", "TBK", "TRVG", "TROV", "TRUE", "TRUP", "TRST",
+            "TRMK", "TSRI", "TTEC", "TTMI", "TC", "TCX", "TUES", "TOUR", "TPTX", "HEAR", "THCB", "THCBU", "THCBW",
+            "THCA", "THCAU", "THCAW", "BROG", "BROGR", "BROGU", "BROGW", "TWIN", "TWST", "TRCB", "TYME", "USCR",
+            "PRTS", "USEG", "GROW", "USAU", "USWS", "USWSW", "UBNT", "UFPT", "ULTA", "UCTT", "UPL", "RARE", "ULBI",
+            "UMBF", "UMPQ", "UNAM", "UNB", "QURE", "UAL", "UBCP", "UBOH", "UBSI", "UCBI", "UCFC", "UBNK", "UFCS",
+            "UIHC", "UNFI", "UBFO", "USLM", "UTHR", "UG", "UNIT", "UNTY", "UBX", "OLED", "UEIC", "UFPI", "ULH",
+            "USAP", "UVSP", "UMRX", "TTTN", "TIGR", "UPLD", "UPWK", "UONE", "UONEK", "URBN", "MYT", "URGN", "UROV",
+            "ECOL", "USAT", "USATP", "USAK", "USIO", "UTMD", "UTSI", "UXIN", "VCNX", "VLRX", "VALX", "VLY", "VLYPO",
+            "VLYPP", "VALU", "VNDA", "BBH", "PPH", "VWOB", "VNQI", "VCIT", "VGIT", "VIGI", "VYMI", "VCLT", "VGLT",
+            "VMBS", "VONE", "VONG", "VONV", "VTWO", "VTWG", "VTWV", "VTHR", "VCSH", "VTIP", "VGSH", "BND", "VTC",
+            "BNDX", "VXUS", "BNDW", "VREX", "VRNS", "VBLT", "VXRT", "VBIV", "VTIQ", "VTIQU", "VTIQW", "VECO",
+            "VEON", "VRA", "VCYT", "VSTM", "VERB", "VERBW", "VCEL", "VRNT", "VRSN", "VRSK", "VBTX", "VERI", "VRML",
+            "VRNA", "VRRM", "VRCA", "VTNR", "VRTX", "VERU", "VIA", "VIAB", "VSAT", "VIAV", "VICL", "VICR", "VCTR",
+            "CIZ", "VSDA", "CEY", "CEZ", "CID", "CIL", "CFO", "CFA", "CSF", "CDC", "CDL", "VSMV", "CSB", "CSA",
+            "VRAY", "VKTX", "VKTXW", "VBFC", "VFF", "VLGEA", "VIOT", "VNOM", "VIRC", "VTSI", "VIRT", "VRTS",
+            "VRTSP", "BBC", "BBP", "VRTU", "VISL", "VTGN", "VC", "VIVE", "VVPR", "VVUS", "VOD", "VOXX", "VYGR",
+            "VSEC", "VTVT", "VUZI", "WAFU", "HLAL", "WTRH", "WBA", "WSG", "WAFD", "WASH", "WSBF", "WTRE", "WTREP",
+            "WVE", "WSTG", "WDFC", "HHHH", "HHHHR", "HHHHU", "HHHHW", "WB", "WW", "WEBK", "WEN", "WERN", "WSBC",
+            "WTBA", "WABC", "WSTL", "WINC", "WBND", "WDC", "WNEB", "WPRT", "WWR", "WEYS", "WHLR", "WHLRD", "WHLRP",
+            "WHF", "WHFBZ", "WHLM", "WVVI", "WVVIP", "WLDN", "WLFC", "WLTW", "WSC", "WING", "WINA", "WINS", "WTFC",
+            "WTFCM", "AGND", "CXSE", "EMCG", "EMCB", "DGRE", "DXGE", "HYZD", "AGZD", "WETF", "DXJS", "GULF", "HYND",
+            "DGRW", "DGRS", "WIX", "WWD", "WDAY", "WKHS", "WRLD", "WRTC", "WMGI", "WSFS", "WVFC", "WYNN", "XFOR",
+            "XBIT", "XELB", "XEL", "XNCR", "XBIO", "XBIOW", "XENE", "XERS", "XLNX", "XOMA", "XPEL", "XPER", "XSPA",
+            "XTLB", "XNET", "YNDX", "YRIV", "YTRA", "YTEN", "YIN", "YMAB", "YGYI", "YRCW", "YJ", "YY", "ZFGN",
+            "ZAGG", "ZLAB", "ZEAL", "ZBRA", "Z", "ZG", "ZN", "ZNWAA", "ZION", "ZIONW", "ZIOP", "ZIXI", "ZKIN",
+            "ZGNX", "ZM", "ZSAN", "ZVO", "ZS", "ZUMZ", "ZYNE", "ZYXI", "ZNGA"
+        ];
+
+        /*initiate the autocomplete function on the "myInput" element, and pass along the countries array as possible autocomplete values:*/
+        autocomplete(document.getElementById("symbol-search-box"), countries);
+
+        function getWidth() {
+            var w = window,
+            d = document,
+            e = d.documentElement,
+            g = d.getElementsByTagName('body')[0],
+            x = w.innerWidth || e.clientWidth || g.clientWidth,
+            y = w.innerHeight|| e.clientHeight|| g.clientHeight;
+            alert(x + ' × ' + y);
+            return x;
+        }
+
+    </script>
+    <div id="tv-w-cont" class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+    </div>
+    <div id="tv-w-cont3" class="tradingview-widget-container">
+        <div id="tv-medium-widget"></div>
+    </div>
+    <div id="tv-w-cont2" class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+  </div>
+
+      <div class="tradingview-widget-copyright"><a id="symbol-link" rel="noopener" target="_blank">
+        <span class="blue-text">Charts provided</span></a> by TradingView</div>
+        <script>
+        document.getElementById("symbol-link").href = "https://www.tradingview.com/symbols/NASDAQ-" + params["symbol"] + "/technicals/";
+        </script>
+    </div>
+
+    <script>
+
+        function resizeIframe(obj) {
+            console.log(obj.contentWindow.document.body.scrollHeight);
+            obj.style.height = (100 + obj.contentWindow.document.body.scrollHeight) + 'px';
+        }
+
+        // load in widgets
+        (function fillInWidgets() {
+
+            var tv_ws_s = document.createElement('script');
+            tv_ws_s.setAttribute("src", "https://s3.tradingview.com/external-embedding/embed-widget-symbol-info.js");
+            tv_ws_s.innerHTML = JSON.stringify({
+                "symbol": "NASDAQ:" + params.symbol,
+                "width": "100%",
+                "locale": "en",
+                "colorTheme": "light",
+                "isTransparent": false
+            });
+
+            var tv_w_s = document.createElement('script');
+            tv_w_s.setAttribute('src','https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js');
+            tv_w_s.innerHTML = JSON.stringify({
+                "showIntervalTabs": true,
+                "width": "100%",
+                "colorTheme": "light",
+                "isTransparent": true,
+                "locale": "en",
+                "symbol": "NASDAQ:" + params["symbol"],
+                "interval": "1h",
+                "height": "500",
+            });
+            document.getElementById("tv-w-cont2").appendChild(tv_w_s);
+            document.getElementById("tv-w-cont").appendChild(tv_ws_s);
+
+            console.log(new TradingView.MediumWidget(
+                {
+                "container_id": "tv-medium-widget",
+                "symbols": [
+                  [
+                    params["symbol"],
+                    params["symbol"],
+                  ],
+                ],
+                "greyText": "Quotes by",
+                "gridLineColor": "#e9e9ea",
+                "fontColor": "#83888D",
+                "underLineColor": "#dbeffb",
+                "trendLineColor": "#4bafe9",
+                "width": "100%",
+                "height": "500",
+                "locale": "en"
+              }
+            ));
+
+            document.write('<iframe src="https://api.strattyx.work/symbol/news/'
+             + params["symbol"] + '/embed" width="100%", onload="resizeIframe(this)"></iframe>');
+
+        })();
+
+    </script>
+
+<!-- TradingView Widget END -->
+</body>
+
+</html>

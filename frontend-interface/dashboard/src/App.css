@@ -1,0 +1,102 @@
+.App {
+  display: block;
+  position: relative;
+  width: 100vw;
+  min-height: calc(100vh - (48px + 2 * 8px));
+}
+
+.App-logo {
+  height: 48px;
+  width: 48px;
+  margin: 8px;
+}
+
+header {
+  width: 100vw;
+  height: calc(48px + 2 * 8px); /* logo + margin */
+  background: #001f50;
+}
+
+.login {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  max-width: 400px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #444;
+  box-shadow: 2px 2px #777;
+  background: #fff;
+  padding: 42px;
+}
+
+section {
+  display: block;
+  position: relative;
+  width: 100vw;
+  min-height: calc(100vh - (48px + 2 * 8px));
+  padding: 22px;
+}
+
+.welcome {
+  float: right;
+  color: #fff;
+  font-weight: 600;
+  line-height: calc(48px + 2 * 8px);
+  margin-right: 36px;
+}
+
+.code {
+  font-family: monospace;
+  letter-spacing: .2em;
+}
+
+.dataHeader {
+  position: relative;
+  display: block;
+  height: 36px;
+}
+.dataHeader>span {
+  color: #4183c4;
+  cursor: pointer;
+  float: right;
+  margin-right: 20px;
+  line-height: 36px;
+}
+.dataHeader + * {
+  clear: both;
+}
+
+.dataFieldMeta {
+  color: #777;
+  font-weight: 500;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.dataFieldContent {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+header > * {
+  display: inline-block;
+}
+header > h1 {
+  color: #fff;
+  vertical-align: top;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.tooltip {
+  text-decoration: dotted underline;
+}
+
+.statisticsTable {
+  margin-bottom: 40px;
+}
+
+.negativeMoney {
+  color: #c00;
+}

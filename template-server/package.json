@@ -1,0 +1,29 @@
+{
+  "name": "template-server",
+  "version": "0.1.0",
+  "description": "Renders custom forms for mobile app to collect strategy parameters",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "DEBUG=template:* nodemon index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/strattyx-group/template-server.git"
+  },
+  "author": "Ricardo Basto <ricardo.basto@toptal.com>",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/strattyx-group/template-server/issues"
+  },
+  "homepage": "https://gitlab.com/strattyx-group/template-server#readme",
+  "dependencies": {
+    "debug": "^4.1.1",
+    "eslint": "^6.5.1",
+    "express": "^4.17.1",
+    "mysql2": "^1.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^1.19.3"
+  }
+}

@@ -1,0 +1,6 @@
+{{message}}
+
+-------------
+
+Stop Email Notifications: https://api.strattyx.work/user/stop-emails?email={{email}}
+Report a Problem: https://forms.gle/XV4zMLZEBSEDrenF9

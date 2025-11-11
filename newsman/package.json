@@ -1,0 +1,28 @@
+{
+  "name": "newsman",
+  "version": "0.1.0",
+  "description": "StrattyX News Manager",
+  "main": "start.js",
+  "scripts": {
+    "start": "node start.js",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/strattyx-group/newsman.git"
+  },
+  "author": "Dustin Tate",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://gitlab.com/strattyx-group/newsman/issues"
+  },
+  "homepage": "https://gitlab.com/strattyx-group/newsman#readme",
+  "dependencies": {
+    "chalk": "^2.4.2",
+    "forever-monitor": "^1.7.1"
+  },
+  "devDependencies": {
+    "axios": "^0.19.0",
+    "jest": "^24.9.0"
+  }
+}

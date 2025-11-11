@@ -1,0 +1,12 @@
+{
+  "extends": [
+    "react-app",
+    "eslint:recommended"
+  ],
+  "rules": {
+    "semi": 2,
+    "comma-dangle": [2, "always-multiline"],
+    "object-curly-spacing": [2, "always"],
+    "indent": [2, 4]
+  }
+}
