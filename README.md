@@ -1,6 +1,6 @@
 # strattyx-archive
 Some of the source code for the startup I co-founded in 2019 -- StrattyX.
-Our mission was to democratize algorithmic trading by giving users a 
+Our mission was to democratize algorithmic trading with easy to use software.
 
 ## Components
 - [Frontend Inteface](frontend-interface/): Internet facing App API gateway
